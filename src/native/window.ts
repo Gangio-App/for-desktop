@@ -14,7 +14,9 @@ import {
 import windowIconAsset from "../../assets/desktop/hicolor/512x512.png?asset";
 
 import { config } from "./config";
+import { GANGIO_ORIGIN } from "./domain";
 import { updateTrayMenu } from "./tray";
+import { restartToUpdate } from "./updater";
 
 // global reference to main window
 export let mainWindow: BrowserWindow;
@@ -23,7 +25,7 @@ export let mainWindow: BrowserWindow;
 export const BUILD_URL = new URL(
   app.commandLine.hasSwitch("force-server")
     ? app.commandLine.getSwitchValue("force-server")
-    : /*MAIN_WINDOW_VITE_DEV_SERVER_URL ??*/ "https://gangio.pro",
+    : /*MAIN_WINDOW_VITE_DEV_SERVER_URL ??*/ `${GANGIO_ORIGIN}/app`,
 );
 
 // internal window state
@@ -83,7 +85,8 @@ export function createMainWindow(options?: { show?: boolean }) {
   }
 
   // maximise the window if it was maximised before
-  if (config.windowState.isMaximised) {
+  // (a hidden window is maximised when it is first revealed instead)
+  if (shouldShow && config.windowState.isMaximised) {
     mainWindow.maximize();
   }
 
@@ -198,10 +201,7 @@ export function createMainWindow(options?: { show?: boolean }) {
   );
   ipcMain.on("close", () => mainWindow.close());
 
-  ipcMain.on("restart-to-update", () => {
-    const { autoUpdater } = require("electron");
-    autoUpdater.quitAndInstall();
-  });
+  ipcMain.on("restart-to-update", () => restartToUpdate());
 
   // handle desktop capture sources
   ipcMain.handle("get-desktop-sources", async (_, options: { types?: string[]; thumbnailSize?: { width: number; height: number }; fetchWindowIcons?: boolean }) => {

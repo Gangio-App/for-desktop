@@ -1,6 +1,7 @@
 import { Client } from "discord-rpc";
 
 import { config } from "./config";
+import { GANGIO_ORIGIN } from "./domain";
 
 // internal state
 let rpc: Client;
@@ -16,14 +17,14 @@ export async function initDiscordRpc(name = "Gangio") {
 
     rpc.on("ready", () =>
       rpc.setActivity({
-        state: "gangio.pro",
+        state: new URL(GANGIO_ORIGIN).host,
         details: "Chatting with others",
         largeImageKey: "qr",
         largeImageText: `Join ${name}!`,
         buttons: [
           {
             label: `Join ${name}`,
-            url: "https://gangio.pro/",
+            url: `${GANGIO_ORIGIN}/`,
           },
         ],
       }),

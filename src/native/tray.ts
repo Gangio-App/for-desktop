@@ -4,19 +4,19 @@ import trayIconAsset from "../../assets/desktop/hicolor/64x64.png?asset";
 import macOsTrayIconAsset from "../../assets/desktop/iconTemplate.png?asset";
 import { version } from "../../package.json";
 
+import {
+  canUpdate,
+  checkForUpdates,
+  getUpdateStatus,
+  onUpdateStatus,
+  restartToUpdate,
+} from "./updater";
 import { mainWindow, quitApp } from "./window";
 
 // internal tray state
 let tray: Tray = null;
-let updateStatus: "none" | "checking" | "downloading" | "ready" = "none";
 
-/**
- * Set the update status and refresh the tray menu
- */
-export function setUpdateStatus(status: typeof updateStatus) {
-  updateStatus = status;
-  updateTrayMenu();
-}
+onUpdateStatus(() => updateTrayMenu());
 
 // Create and resize tray icon for macOS
 function createTrayIcon() {
@@ -55,44 +55,17 @@ export function updateTrayMenu() {
     { type: "separator" },
   ];
 
+  const updateStatus = getUpdateStatus();
   if (updateStatus === "checking") {
-    menuItems.push({ label: "Checking for updates...", enabled: false });
-    menuItems.push({ type: "separator" });
+    menuItems.push({ label: "Checking for updates…", enabled: false });
   } else if (updateStatus === "downloading") {
-    menuItems.push({ label: "Downloading update...", enabled: false });
-    menuItems.push({ type: "separator" });
+    menuItems.push({ label: "Downloading update in the background…", enabled: false });
   } else if (updateStatus === "ready") {
-    menuItems.push({
-      label: "Restart to Update",
-      click: () => {
-        const { autoUpdater } = require("electron");
-        autoUpdater.quitAndInstall();
-      },
-    });
-    menuItems.push({ type: "separator" });
+    menuItems.push({ label: "Restart to update", click: restartToUpdate });
+  } else if (canUpdate()) {
+    menuItems.push({ label: "Check for updates", click: checkForUpdates });
   }
-
-  // Add the check for updates button
-  menuItems.push({
-    label: "Check for Updates",
-    click: () => {
-      setUpdateStatus("checking");
-      const { autoUpdater } = require("electron");
-      try {
-        autoUpdater.checkForUpdates();
-      } catch (e) {
-        console.error("Manual update check inside tray failed", e);
-        setUpdateStatus("none");
-      }
-      
-      // Auto-revert UI if it gets stuck checking
-      setTimeout(() => {
-         if (updateStatus === 'checking') {
-             setUpdateStatus("none");
-         }
-      }, 5000);
-    },
-  });
+  menuItems.push({ type: "separator" });
 
   const isVisible = mainWindow ? mainWindow.isVisible() : false;
 

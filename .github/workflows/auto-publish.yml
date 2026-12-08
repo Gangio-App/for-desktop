@@ -21,6 +21,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check tag matches package.json version
+        shell: bash
+        run: |
+          PKG="v$(node -p "require('./package.json').version")"
+          if [ "$PKG" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${PKG}. Bump package.json before tagging."
+            exit 1
+          fi
+
       - name: Checkout assets
         run: git -c submodule."assets".update=checkout submodule update --init assets
 
@@ -74,7 +83,7 @@ jobs:
             out/make/**/*.rpm
             out/make/**/*.nupkg
             out/make/**/RELEASES
-          draft: true
+          draft: false
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

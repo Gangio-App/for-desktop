@@ -31,7 +31,7 @@ const makers: ForgeConfig["makers"] = [
           name: STRINGS.name,
           authors: "Gangio",
           // todo: hoist this
-          iconUrl: `https://gangio.pro/assets/icon.ico`,
+          iconUrl: `https://raw.githubusercontent.com/Gangio-App/for-desktop/main/assets/desktop/icon.ico`,
           // todo: loadingGif
           setupIcon: `${ASSET_DIR}/icon.ico`,
           description: STRINGS.description,
