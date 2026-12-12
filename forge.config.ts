@@ -30,14 +30,17 @@ const makers: ForgeConfig["makers"] = [
         new MakerSquirrel({
           name: STRINGS.name,
           authors: "Gangio",
-          // todo: hoist this
-          iconUrl: `https://raw.githubusercontent.com/Gangio-App/for-desktop/main/assets/desktop/icon.ico`,
-          // todo: loadingGif
+          // Icon used for the app entry in Windows "Apps & features"
+          iconUrl: `https://raw.githubusercontent.com/Gangio-App/desktop/main/assets/desktop/icon.ico`,
+          // Gangio icon on the setup.exe file and on the install window
           setupIcon: `${ASSET_DIR}/icon.ico`,
           description: STRINGS.description,
           exe: `${STRINGS.execName}.exe`,
+          // keep this file name: the website links to it by name
           setupExe: `${STRINGS.execName}-setup.exe`,
           copyright: "Copyright (C) 2026 Gangio",
+          // the MSI is not published and only slows the build down
+          noMsi: true,
         }),
       ]
     : []),
