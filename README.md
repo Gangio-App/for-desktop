@@ -58,6 +58,9 @@ pnpm package
 pnpm make
 ```
 
+Use Node.js 22 LTS. On newer Node versions (24 and up) the build can stop at
+"Finalizing package" and write no `out/` folder.
+
 Various useful commands for development testing:
 
 ```bash
